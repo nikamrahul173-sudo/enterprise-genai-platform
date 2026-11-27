@@ -1,19 +1,45 @@
 
 // Clean AI-generated Markdown for the existing plain-text chat UI.
+
 function formatAIAnswer(text) {
-    return String(text || "")
-        .replace(/\r\n/g, "\n")
-        .replace(/^\s*\|[\s:|-]+\|\s*$/gm, "")
-        .replace(/^\s*\|(.+)\|\s*$/gm, (_, cells) =>
-            cells.split("|").map(cell => cell.trim()).join("  |  ")
-        )
+    let result = String(text || "").replace(/\r\n/g, "\n");
+
+    // Convert Markdown tables into readable labelled rows.
+    result = result.replace(
+        /((?:^[ \t]*\|[^\n]+\n?){2,})/gm,
+
+        (table) => {
+            const rows = table.trim().split("\n");
+
+            const parseCells = (row) =>
+                row.trim()
+                    .replace(/^\||\|$/g, "")
+                    .split("|")
+                    .map(cell => cell.trim());
+
+            const headers = parseCells(rows[0]);
+
+            const dataRows = rows.slice(1).filter(row =>
+                !/^\|?[\s:|-]+\|?$/.test(row.trim())
+            );
+
+            return dataRows.map(row => {
+                const cells = parseCells(row);
+
+                return cells.map((cell, index) =>
+                    `${headers[index] || `Column ${index + 1}`}: ${cell}`
+                ).join("\n");
+            }).join("\n\n");
+        }
+    );
+
+    return result
         .replace(/\*\*(.*?)\*\*/g, "$1")
         .replace(/`([^`]+)`/g, "$1")
         .replace(/^#{1,6}\s+/gm, "")
         .replace(/\n{3,}/g, "\n\n")
         .trim();
 }
-
 
 const API_URL = "https://enterprise-genai-platform-6xrg.onrender.com";
 

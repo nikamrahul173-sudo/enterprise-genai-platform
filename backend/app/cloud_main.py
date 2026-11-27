@@ -73,7 +73,8 @@ def cloud_chat(request: ChatRequest):
                             "content": request.question,
                         },
                     ],
-                    "max_completion_tokens": 300,
+                    "max_completion_tokens": 1500,
+                    "reasoning_effort": "low",
                     "stream": False,
                 },
             )
