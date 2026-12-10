@@ -1,330 +1,273 @@
-# Enterprise AI IT Operations Copilot
+﻿# Enterprise AI IT Operations Copilot
 
-**AI-powered IT support and incident management — Local Ollama + Cloud Groq Demo**
+An AI-powered IT support and incident management platform featuring secure employee workspaces, administrator controls, retrieval-augmented generation, automated incident analysis, and human-in-the-loop engineer reviews.
 
-[Live Demo](https://huggingface.co/spaces/nikamrahul/enterprise-ai-it-copilot) | [GitHub Repository](https://github.com/nikamrahul173-sudo/enterprise-genai-platform) | [Backend Health](https://enterprise-genai-platform-6xrg.onrender.com/healthz)
+## Live Demo
 
-## Cloud Deployment (Public Demo)
+- [Public Application](https://huggingface.co/spaces/nikamrahul/enterprise-ai-it-copilot)
+- [Backend Health](https://enterprise-genai-platform-6xrg.onrender.com/healthz)
+- [GitHub Repository](https://github.com/nikamrahul173-sudo/enterprise-genai-platform)
 
-The project includes a publicly accessible AI IT Operations Copilot deployed using Hugging Face Spaces and Render.
+## Project Status
 
-### Cloud Technology Stack
+- Phase 1: Public cloud demonstration deployed.
+- Phase 2: Enterprise authentication and role-based workspace implemented and locally verified.
+- Automated regression tests: 126 passed.
+- Enterprise cloud deployment: Pending final verification.
 
-| Component | Technology |
-|---|---|
-| Frontend | HTML, CSS, JavaScript — Hugging Face Spaces |
-| Backend | Python, FastAPI — Render |
-| Cloud AI | Groq API |
-| Demo Database | SQLite |
-| Local AI | Ollama |
-| Local RAG | ChromaDB + Ollama Embeddings |
-
-### Public Demo Features
-
-- Groq-powered IT troubleshooting assistant.
-- Five synthetic IT support tickets.
-- Dashboard showing ticket statistics.
-- Read-only public ticket interface.
-- Knowledge Base page with document listing and disabled public uploads.
-
-### Current Limitations
-
-- Cloud PDF RAG is not yet verified as a working public demo feature.
-- No documents are currently indexed in the cloud Knowledge Base.
-- Render Free storage is not persistent across all restarts or redeployments.
-- Public ticket changes and document uploads require administrator authorization.
-- Full enterprise authentication, role-based access control, and comprehensive audit logging are not implemented.
-- AI recommendations require human verification.
-
-**Project status:** Working portfolio demonstration, not a production-ready enterprise platform.
-
----
-
-
-
-
-
-
-
-
-
-# Enterprise AI IT Operations Copilot
-
-An AI-powered IT operations copilot featuring local Ollama-based RAG workflows and a deployed Groq-powered cloud demonstration.
-
-## Overview
-
-Enterprise AI IT Operations Copilot is a portfolio project designed to demonstrate how Generative AI can assist IT support engineers with troubleshooting, knowledge retrieval, incident analysis, and human-reviewed ticket management.
-
-The local application uses Ollama; the public cloud demo uses Groq for AI inference.
+This project is a portfolio demonstration, not a production-ready enterprise system.
 
 ## Key Features
 
-- **AI Knowledge Assistant:** Answer IT support questions using a local language model and retrieval-augmented generation (RAG).
-- **PDF Knowledge Base:** Upload PDF documents, extract content, generate embeddings, and store searchable chunks in ChromaDB.
-- **IT Incident Management:** Create, view, and manage IT support tickets.
-- **AI Incident Analysis:** Generate suggested categories, priorities, troubleshooting steps, and escalation recommendations.
-- **Basic Safety Guardrails:** Identify potentially risky AI-generated troubleshooting actions for human review.
-- **Engineer Review Workflow:** Record approval or rejection decisions with reviewer names and notes.
-- **Ticket Lifecycle:** Move tickets between Open, In Progress, Resolved, and Closed.
-- **Dashboard Analytics:** View ticket and review statistics retrieved from SQLite.
+### Employee Workspace
+
+- Secure employee registration and login.
+- JWT-based authentication.
+- General AI troubleshooting assistant.
+- Document-based knowledge assistant with source references.
+- Personal IT support ticket creation and tracking.
+- Employee-level ticket ownership and data isolation.
+
+### Administrator Workspace
+
+- Centralized IT support dashboard.
+- Organization-wide ticket management.
+- Ticket status management.
+- AI-powered incident classification and analysis.
+- Engineer approval and rejection workflow.
+- Authenticated reviewer identity.
+- PDF knowledge base management.
+- Document upload, retrieval and deletion.
+
+### Security and AI Governance
+
+- Role-based access control enforced by backend APIs.
+- Bcrypt password hashing.
+- Expiring JWT access tokens.
+- Registration-code protection.
+- Authentication rate limiting.
+- Authenticated enterprise AI request quotas.
+- Separate public demo and enterprise database configurations.
+- Rule-based AI output safety guardrails.
+- Mandatory human review of AI ticket analysis.
+- Environment-based secret management.
+- Restricted public demo write operations.
 
 ## Technology Stack
 
 | Layer | Technology |
 |---|---|
-| Backend API | Python, FastAPI |
-| Local LLM | Ollama, Qwen 2.5 1.5B |
-| Embeddings | Ollama, nomic-embed-text |
-| Vector Database | ChromaDB |
-| Relational Database | SQLite |
-| PDF Processing | PyMuPDF |
 | Frontend | HTML, CSS, JavaScript |
-| API Testing | Swagger UI |
-| Development Environment | VS Code, Windows |
+| Backend | Python, FastAPI |
+| Cloud LLM | Groq, GPT-OSS 20B |
+| Cloud RAG | SQLite keyword-based retrieval |
+| Local LLM | Ollama, Qwen 2.5 |
+| Local Vector Database | ChromaDB |
+| Authentication | JWT, bcrypt |
+| Database | SQLite |
+| Cloud PDF Processing | pypdf |
+| Testing | pytest, FastAPI TestClient |
+| Frontend Hosting | Hugging Face Spaces |
+| Backend Hosting | Render |
+| Version Control | Git, GitHub |
 
- ## Architecture
-
-### Local Development Architecture
-
-```text
-User
-  |
-  v
-HTML / CSS / JavaScript Frontend
-  |
-  v
-FastAPI Backend
-  |
-  +----> Ollama LLM
-  |         |
-  |         +----> AI Chat and Incident Analysis
-  |
-  +----> RAG Service
-  |         |
-  |         +----> Ollama Embeddings
-  |         |
-  |         +----> ChromaDB Knowledge Base
-  |
-  +----> SQLite Database
-            |
-            +----> Tickets
-            +----> AI Analysis
-            +----> Engineer Reviews
-            +----> Ticket Status
-```
-
-
-### Deployed Cloud Architecture
+## Enterprise Architecture
 
 ```mermaid
 flowchart TD
-    U[User] --> F[Hugging Face Frontend]
-    F --> API[FastAPI on Render]
-    API --> CHAT[AI Chat]
-    CHAT --> G[Groq LLM]
-    API --> RAG[Cloud RAG]
-    RAG --> S[SQLite Keyword Search]
-    S --> KB[(Knowledge Chunks)]
-    RAG --> G
-    MD[Markdown IT Runbooks] --> SEED[Startup Indexing]
-    SEED --> KB
-    API --> T[Ticket APIs]
-    T --> DB[(SQLite Tickets)]
+    U[Employee or Administrator] --> F[Enterprise Workspace]
+    F --> API[FastAPI Backend]
+    API --> AUTH[JWT Authentication and RBAC]
+    AUTH --> CHAT[AI Assistant]
+    AUTH --> RAG[Knowledge Assistant]
+    AUTH --> T[Ticket Management]
+    AUTH --> D[Document Management]
+    CHAT --> Q[AI Request Quota]
+    RAG --> Q
+    Q --> G[Groq LLM]
+    G --> S[AI Safety Guardrails]
+    RAG --> KB[(Knowledge Database)]
+    D --> KB
+    T --> DB[(Ticket Database)]
+    AUTH --> USERS[(User Database)]
+    T --> A[AI Incident Analysis]
+    A --> Q
+    S --> R[Human Engineer Review]
 ```
 
-The deployed frontend runs on Hugging Face Spaces and connects to a FastAPI backend hosted on Render. AI responses are generated using Groq. Cloud RAG retrieves relevant knowledge chunks through SQLite keyword matching and provides source references.
+The architecture illustrates the logical enterprise components and security controls.
 
-**Note:** Cloud RAG does not currently use vector embeddings. Render Free storage is ephemeral, and the public demo is not a production authentication system.
+## Application Modes
 
+| Capability | Public Demo | Enterprise |
+|---|---|---|
+| General AI assistant | Yes | Yes |
+| Knowledge assistant | Yes | Yes |
+| Synthetic demo tickets | Yes | No |
+| Employee authentication | No | Yes |
+| Personal ticket workspace | No | Yes |
+| Administrator workspace | Restricted API operations | Yes |
+| Role-based authorization | No | Yes |
+| Database isolation | Yes | Yes |
 
-## Local Installation
+Public demo and enterprise modes must not be enabled simultaneously.
+
+## Local Enterprise Installation
 
 ### Prerequisites
 
 - Python 3.13
-- Ollama installed and running
 - Git
-- A modern web browser
+- Modern web browser
+- Groq API key for AI functionality
 
-### 1. Clone the repository
+### Clone and install
 
 ```powershell
 git clone https://github.com/nikamrahul173-sudo/enterprise-genai-platform.git
 cd enterprise-genai-platform
-```
 
-
-
-### 2. Create a virtual environment
-
-```powershell
 python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+python -m pip install -r requirements-render.txt
+python -m pip install pytest
 ```
 
-Activate it:
+### Configure enterprise mode
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+$env:ENTERPRISE_MODE = "1"
+$env:PUBLIC_DEMO_MODE = "0"
+
+$env:CLOUD_TICKETS_DB = "data/enterprise_tickets.db"
+$env:CLOUD_RAG_DB = "data/enterprise_rag.db"
+$env:CLOUD_USERS_DB = "data/cloud_users.db"
+
+$env:JWT_SECRET_KEY = (python -c "import secrets; print(secrets.token_hex(32))")
+
+$env:EMPLOYEE_REGISTRATION_CODE = (python -c "import secrets; print(secrets.token_urlsafe(24))")
+
+$secureKey = Read-Host "Enter Groq API Key" -AsSecureString
+$env:GROQ_API_KEY = [System.Net.NetworkCredential]::new("", $secureKey).Password
+Remove-Variable secureKey
 ```
 
-### 3. Install Python dependencies
+Keep secrets private. Reuse a securely stored JWT secret when restarting an existing installation.
+
+### Create an administrator
+
+```powershell
+python -m scripts.create_admin
+```
+
+### Start the backend
+
+```powershell
+python -m uvicorn backend.app.cloud_main:app --host 127.0.0.1 --port 8000
+```
+
+### Start the frontend
+
+In another terminal:
+
+```powershell
+python -m http.server 5500 --bind 127.0.0.1 --directory frontend
+```
+
+Open:
+
+- Enterprise workspace: http://127.0.0.1:5500/enterprise.html
+- API documentation: http://127.0.0.1:8000/docs
+- Backend health: http://127.0.0.1:8000/healthz
+
+## Automated Testing
+
+Install the full development dependencies before running the complete suite.
 
 ```powershell
 python -m pip install -r requirements.txt
+python -m pytest -q
 ```
 
-### 4. Download Ollama models
+Latest verified result:
 
-```powershell
-ollama pull qwen2.5:1.5b
-ollama pull nomic-embed-text
+```text
+126 passed, 2 warnings in 28.37s
 ```
 
-Ensure Ollama is running before starting the backend.
+Test coverage includes:
 
-### 5. Start the backend
+- Authentication and authorization.
+- Employee ticket ownership.
+- Administrator permissions.
+- Application startup validation.
+- Database configuration isolation.
+- Authentication and AI rate limiting.
+- AI output guardrails.
+- RAG error handling.
+- API integration and quota accounting.
 
-```powershell
-python -m uvicorn backend.app.main:app --reload
-```
+AI integration tests use mocked provider responses to avoid external API costs.
 
-Backend URL:
+## Human-in-the-Loop Workflow
 
-`http://127.0.0.1:8000`
+1. Employee creates an IT support ticket.
+2. Administrator reviews the ticket.
+3. AI generates incident analysis and troubleshooting recommendations.
+4. Safety guardrails inspect the generated recommendations.
+5. An authorized administrator approves or rejects the analysis.
+6. Ticket status is updated manually.
+7. Dashboard statistics reflect the recorded workflow.
 
-Swagger API documentation:
-
-`http://127.0.0.1:8000/docs`
-
-### 6. Open the frontend
-
-Open `frontend/index.html` in your browser.
-
-## Example Workflow
-
-1. Create an IT incident ticket describing a VPN or Windows Server issue.
-2. Run AI analysis to generate troubleshooting recommendations.
-3. Review AI-suggested category, priority, and potentially risky actions.
-4. Submit an engineer approval or rejection with notes.
-5. Update the ticket status as the simulated incident progresses.
-6. View updated metrics in the dashboard.
-
-## Testing
-
-The following workflows have been manually tested in the local development environment:
-
-- FastAPI health endpoint
-- AI assistant responses
-- Knowledge Base document listing and PDF upload
-- Ticket creation and retrieval
-- AI incident analysis
-- Engineer approval
-- Ticket status updates
-- Dashboard statistics
-
-Automated test coverage and deployment testing are planned improvements.
-
-## Security and Limitations
-
-This is a local portfolio demonstration, not a production-ready enterprise incident management system.
-
-- Engineer identity is entered manually; authentication and role-based access control are not implemented.
-- Review records currently store the latest decision rather than a complete audit history.
-- Safety detection uses basic rules and does not guarantee identification of every dangerous action.
-- AI-generated troubleshooting instructions must be verified by qualified engineers.
-- Ticket approval and status changes do not execute infrastructure commands or verify that an incident was actually resolved.
-- Local databases, vector stores, credentials, and private documents should not be committed to the repository.
-
-## Future Improvements
-
-- User authentication and role-based access control
-- Full audit logging for ticket reviews and status changes
-- Automated backend and frontend tests
-- Improved retrieval evaluation and source citations
-- Docker-based local deployment
-- Enhanced AI safety validation
-
-## Project Purpose
-
-This project demonstrates practical experience with local LLM integration, retrieval-augmented generation, REST API development, vector databases, structured AI output, SQLite persistence, and human-in-the-loop workflows.
-
-
-
-
+The application does not automatically execute infrastructure commands.
 
 ## Application Screenshots
 
 ### AI Assistant
-Local AI-powered IT troubleshooting assistant.
 
 ![AI Assistant](screenshots/ai-assistant.png)
 
 ### Ticket Management
-AI-powered incident analysis, engineer review, and ticket lifecycle management.
 
 ![Ticket Management](screenshots/ticket-management.png)
 
 ### Knowledge Base
-PDF document management and retrieval-augmented generation.
 
 ![Knowledge Base](screenshots/knowledge-base.png)
 
 ### Dashboard
-IT incident statistics and review tracking.
 
 ![Dashboard](screenshots/dashboard.png)
 
+### Cloud RAG
 
-### Cloud RAG Knowledge Base
+![Cloud RAG](screenshots/cloud-rag-knowledge-base.png)
 
-![Cloud RAG Knowledge Base](screenshots/cloud-rag-knowledge-base.png)
+These screenshots include earlier application versions.
 
+## Known Limitations
 
+- Render Free hosting can experience cold starts.
+- Free cloud filesystem storage is not durable.
+- AI safety guardrails are rule-based and cannot guarantee complete protection.
+- AI-generated recommendations require qualified human verification.
+- Cloud RAG currently uses keyword retrieval rather than vector embeddings.
+- Rate limits are maintained in process memory.
+- Review records are not a complete immutable audit trail.
+- Enterprise cloud deployment requires separate configuration and verification.
+- Real confidential enterprise data should not be used in the public demo.
 
+## Future Enhancements
 
-## Manual API Testing Results
+- PostgreSQL-based persistent cloud storage.
+- Redis-backed distributed rate limiting.
+- Enterprise SSO integration.
+- Complete audit logging.
+- Enhanced retrieval evaluation.
+- Automated browser testing.
+- Containerized deployment.
 
-Core application workflows were manually tested using FastAPI Swagger UI (`http://127.0.0.1:8000/docs`).
+## Project Purpose
 
-| Feature | Test Result |
-|---|---|
-| AI Chat using Ollama | Passed |
-| RAG-based Knowledge Base Chat | Passed |
-| Document Upload and Retrieval | Passed |
-| IT Ticket Creation | Passed |
-| AI Incident Analysis | Passed |
-| Engineer Review and Approval | Passed |
-| Ticket Status Lifecycle | Passed |
-| Dashboard Statistics | Passed |
-
-### Ticket Lifecycle Validation
-
-Test Ticket #6 (`VPN Disconnecting Frequently`) was used to validate the incident management workflow:
-
-1. Created a new IT support ticket.
-2. Generated AI-based incident analysis and troubleshooting recommendations.
-3. Saved engineer approval with review notes.
-4. Updated the ticket through Open → In Progress → Resolved → Closed.
-5. Verified the final ticket counts using the dashboard statistics API.
-
-### Final Dashboard Verification
-
-| Metric | Verified Value |
-|---|---:|
-| Total Tickets | 6 |
-| Open Tickets | 3 |
-| In Progress Tickets | 0 |
-| Resolved Tickets | 1 |
-| Closed Tickets | 2 |
-| Pending Reviews | 3 |
-| Approved Reviews | 3 |
-| Rejected Reviews | 0 |
-
-### Current Limitations
-
-- The application has a deployed public demo, but it is not a production-ready enterprise system.
-- Local workflows were manually tested; a limited pytest suite exists, but comprehensive regression testing is pending.
-- Authentication and role-based access control are not yet implemented.
-- AI-generated recommendations require human verification before real-world execution.
-- AI-suggested incident priority is not automatically applied to the ticket record.
+This project demonstrates practical skills in Generative AI engineering, enterprise application security, REST API development, retrieval-augmented generation, incident management, automated testing, cloud deployment and responsible AI governance.

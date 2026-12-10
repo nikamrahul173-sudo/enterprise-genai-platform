@@ -31,22 +31,42 @@ def initialize_cloud_tickets():
                 title TEXT NOT NULL,
                 description TEXT NOT NULL,
                 status TEXT NOT NULL DEFAULT 'Open',
-                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+                created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                owner_id INTEGER
             )
         """)
 
+        columns = {
+            row[1]
+            for row in connection.execute(
+                "PRAGMA table_info(cloud_tickets)"
+            )
+        }
 
-def create_cloud_ticket(title, description):
+        if "owner_id" not in columns:
+            connection.execute("""
+                ALTER TABLE cloud_tickets
+                ADD COLUMN owner_id INTEGER
+            """)
+
+        connection.execute("""
+            CREATE INDEX IF NOT EXISTS idx_cloud_tickets_owner
+            ON cloud_tickets(owner_id)
+        """)
+
+def create_cloud_ticket(title, description, owner_id=None):
     initialize_cloud_tickets()
 
     with get_connection() as connection:
         cursor = connection.execute(
             """
-            INSERT INTO cloud_tickets (title, description)
-            VALUES (?, ?)
+            INSERT INTO cloud_tickets
+                (title, description, owner_id)
+            VALUES (?, ?, ?)
             """,
-            (title, description),
+            (title, description, owner_id),
         )
+
         ticket_id = cursor.lastrowid
 
     return get_cloud_ticket(ticket_id)
@@ -151,3 +171,34 @@ def seed_demo_tickets():
         )
 
     return len(demo_tickets)
+
+
+def list_employee_tickets(owner_id):
+    initialize_cloud_tickets()
+
+    with get_connection() as connection:
+        rows = connection.execute(
+            """
+            SELECT * FROM cloud_tickets
+            WHERE owner_id = ?
+            ORDER BY id DESC
+            """,
+            (owner_id,),
+        ).fetchall()
+
+    return [dict(row) for row in rows]
+
+
+def get_employee_ticket(ticket_id, owner_id):
+    initialize_cloud_tickets()
+
+    with get_connection() as connection:
+        row = connection.execute(
+            """
+            SELECT * FROM cloud_tickets
+            WHERE id = ? AND owner_id = ?
+            """,
+            (ticket_id, owner_id),
+        ).fetchone()
+
+    return dict(row) if row else None

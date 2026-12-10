@@ -1,8 +1,40 @@
-
+import pytest
 from fastapi.testclient import TestClient
 
 from backend.app import cloud_main
 
+
+@pytest.fixture(autouse=True)
+
+
+def configure_public_demo(tmp_path, monkeypatch):
+    from backend.app.services import cloud_ticket_db
+    from backend.app.services import cloud_rag_service
+
+    tickets = tmp_path / "cloud_tickets.db"
+    rag = tmp_path / "cloud_rag.db"
+    users = tmp_path / "cloud_users.db"
+
+    monkeypatch.setenv("ENTERPRISE_MODE", "0")
+    monkeypatch.setenv("PUBLIC_DEMO_MODE", "1")
+
+    monkeypatch.setenv("CLOUD_TICKETS_DB", str(tickets))
+    monkeypatch.setenv("CLOUD_RAG_DB", str(rag))
+    monkeypatch.setenv("CLOUD_USERS_DB", str(users))
+
+    monkeypatch.setattr(
+        cloud_ticket_db, "DB_PATH", tickets
+    )
+
+    monkeypatch.setattr(
+        cloud_rag_service, "DB_PATH", rag
+    )
+
+    cloud_main.app.middleware_stack = None
+
+    yield
+
+    cloud_main.app.middleware_stack = None
 
 def test_rag_chat_returns_grounded_answer_and_sources(
     monkeypatch,
@@ -118,13 +150,7 @@ def test_cloud_knowledge_seeds_on_api_startup(
     tmp_path,
     monkeypatch,
 ):
-    from backend.app.services import cloud_rag_service
 
-    monkeypatch.setattr(
-        cloud_rag_service,
-        "DB_PATH",
-        tmp_path / "startup_test.db",
-    )
 
     # Context manager triggers FastAPI startup events.
     with TestClient(cloud_main.app) as client:

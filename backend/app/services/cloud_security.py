@@ -108,3 +108,142 @@ class PublicDemoSecurityMiddleware(BaseHTTPMiddleware):
             self.global_requests.append(now)
 
         return await call_next(request)
+
+
+
+class AuthenticationRateLimitMiddleware(BaseHTTPMiddleware):
+    def __init__(self, app):
+        super().__init__(app)
+        self.attempts = defaultdict(deque)
+
+    async def dispatch(self, request, call_next):
+        if os.getenv("ENTERPRISE_MODE", "0") != "1":
+            return await call_next(request)
+
+        if request.method.upper() != "POST":
+            return await call_next(request)
+
+        path = request.url.path
+
+        limits = {
+            "/auth/login": (10, 60),
+            "/auth/register": (5, 300),
+        }
+
+        if path not in limits:
+            return await call_next(request)
+
+        limit, window = limits[path]
+
+        ip = (
+            request.client.host
+            if request.client
+            else "unknown"
+        )
+
+        now = time.monotonic()
+
+        # Remove expired counters.
+        for key, timestamps in list(self.attempts.items()):
+            key_window = limits[key[1]][1]
+
+            while (
+                timestamps
+                and now - timestamps[0] >= key_window
+            ):
+                timestamps.popleft()
+
+            if not timestamps:
+                del self.attempts[key]
+
+        key = (ip, path)
+        recent = self.attempts[key]
+
+        if len(recent) >= limit:
+            retry_after = max(
+                1, int(window - (now - recent[0])) + 1
+            )
+
+            return JSONResponse(
+                {
+                    "detail": (
+                        "Too many authentication attempts. "
+                        "Please try again later."
+                    )
+                },
+                status_code=429,
+                headers={
+                    "Retry-After": str(retry_after)
+                },
+            )
+
+        recent.append(now)
+
+        return await call_next(request)
+
+
+class EnterpriseAIRateLimitMiddleware(BaseHTTPMiddleware):
+    def __init__(self, app):
+        super().__init__(app)
+        self.requests = defaultdict(deque)
+        self.global_requests = deque()
+
+    async def dispatch(self, request, call_next):
+        if os.getenv("ENTERPRISE_MODE", "0") != "1":
+            return await call_next(request)
+
+        path = request.url.path.rstrip("/")
+
+        ai_endpoint = (
+            path in {"/chat", "/rag/chat", "/tickets/analyze"}
+            or (
+                path.startswith("/tickets/")
+                and path.endswith("/analyze")
+            )
+        )
+
+        if request.method != "POST" or not ai_endpoint:
+            return await call_next(request)
+
+        now = time.monotonic()
+        ip = request.client.host if request.client else "unknown"
+
+        for key, timestamps in list(self.requests.items()):
+            while timestamps and now - timestamps[0] >= 3600:
+                timestamps.popleft()
+
+            if not timestamps:
+                del self.requests[key]
+
+        while (
+            self.global_requests
+            and now - self.global_requests[0] >= 86400
+        ):
+            self.global_requests.popleft()
+
+        recent = self.requests[ip]
+
+        if len(recent) >= 30:
+            return JSONResponse(
+                {"detail": "Hourly enterprise AI limit reached."},
+                status_code=429,
+                headers={"Retry-After": str(
+                    max(1, int(3600 - (now - recent[0])) + 1)
+                )},
+            )
+
+        if len(self.global_requests) >= 300:
+            return JSONResponse(
+                {"detail": "Daily enterprise AI limit reached."},
+                status_code=429,
+                headers={"Retry-After": str(
+                    max(1, int(86400 - (
+                        now - self.global_requests[0]
+                    )) + 1)
+                )},
+            )
+
+        recent.append(now)
+        self.global_requests.append(now)
+
+        return await call_next(request)

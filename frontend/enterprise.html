@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise IT Copilot</title>
+    <link rel="stylesheet" href="enterprise.css?v=8">
+    <script src="enterprise.js?v=8" defer></script>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+</head>
+<body>
+
+<section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+
+        <div class="brand">
+            <h1>IT Copilot</h1>
+            <p>Enterprise AI Support Platform</p>
+        </div>
+
+        <div class="auth-tabs">
+            <button id="login-tab" class="active" type="button">
+                Sign in
+            </button>
+            <button id="register-tab" type="button">
+                Register
+            </button>
+        </div>
+
+        <form id="login-form">
+            <h2>Welcome back</h2>
+            <p>Sign in to your enterprise workspace.</p>
+
+            <label for="login-email">Work email</label>
+            <input id="login-email" type="email"
+                   autocomplete="username"
+                   placeholder="employee@company.com" required>
+
+            <label for="login-password">Password</label>
+            <input id="login-password" type="password"
+                   autocomplete="current-password"
+                   placeholder="Enter your password" required>
+
+            <button class="primary" type="submit">
+                Sign in securely
+            </button>
+        </form>
+
+        <form id="register-form" hidden>
+            <h2>Create employee account</h2>
+
+            <label for="register-name">Full name</label>
+            <input id="register-name" type="text"
+                   minlength="2" maxlength="100" required>
+
+            <label for="register-email">Work email</label>
+            <input id="register-email" type="email"
+                   autocomplete="username" required>
+
+            <label for="register-password">Password</label>
+            <input id="register-password" type="password"
+                   autocomplete="new-password"
+                   minlength="8" maxlength="72" required>
+
+            <label for="registration-code">
+                Employee registration code
+            </label>
+            <input id="registration-code" type="password"
+                   autocomplete="off" required>
+
+            <button class="primary" type="submit">
+                Create account
+            </button>
+        </form>
+
+        <p id="auth-message" role="status" aria-live="polite"></p>
+
+        <div class="security-note">
+            JWT Authentication | Role-Based Access
+        </div>
+
+    </div>
+</section>
+
+<section id="workspace" hidden>
+
+    <header class="topbar">
+        <div>
+            <h2>Enterprise IT Copilot</h2>
+            <p id="user-role"></p>
+        </div>
+
+        <button id="logout-button" type="button">
+            Logout
+        </button>
+    </header>
+
+
+<div class="enterprise-layout">
+
+    <aside id="enterprise-sidebar">
+
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">IT</div>
+            <div>
+                <strong>IT Copilot</strong>
+                <small>Enterprise Platform</small>
+            </div>
+        </div>
+
+        <div class="sidebar-label">WORKSPACE</div>
+
+        <nav id="enterprise-navigation">
+
+            <button type="button" data-view="dashboard">
+                Dashboard
+            </button>
+
+            <button type="button" data-view="assistant">
+                AI Assistant
+            </button>
+
+            <button type="button" data-view="knowledge">
+                Knowledge Base
+            </button>
+
+            <div class="sidebar-label">IT SUPPORT</div>
+
+            <button type="button" data-view="tickets"
+                    id="nav-tickets">
+                My Tickets
+            </button>
+
+            <button type="button" data-view="create"
+                    id="nav-create">
+                Create Ticket
+            </button>
+
+            <button type="button" data-view="reviews"
+                    id="nav-reviews" hidden>
+                Engineer Reviews
+            </button>
+
+            <button type="button" data-view="documents"
+                    id="nav-documents" hidden>
+                Document Management
+            </button>
+
+        </nav>
+
+        <div class="sidebar-footer">
+            <span class="sidebar-dot"></span>
+            Authenticated Workspace
+        </div>
+
+    </aside>
+
+    <main class="workspace-content">
+
+        <div class="workspace-page-heading">
+            <div>
+                <small>ENTERPRISE IT SUPPORT</small>
+                <h1 id="workspace-page-title">Dashboard</h1>
+                <p id="workspace-page-subtitle">
+                    Your IT support overview.
+                </p>
+            </div>
+        </div>
+
+
+        <div id="dashboard-welcome" class="panel">
+            <h1 id="welcome-message"></h1>
+            <p id="user-email"></p>
+            <p id="workspace-description"></p>
+        </div>
+
+        <div id="employee-panel" class="panel" hidden>
+            <h2>Employee Workspace</h2>
+            <p>AI Assistant, Knowledge Base and My Tickets.</p>
+        </div>
+
+        <div id="admin-panel" class="panel" hidden>
+            <h2>Administrator Workspace</h2>
+            <p>Ticket Management, Reviews and Analytics.</p>
+        </div>
+
+
+
+<section id="enterprise-ai-panel" class="panel" hidden>
+    <h2>AI Support Assistant</h2>
+    <p>Get IT troubleshooting guidance and search company documents.</p>
+
+    <div class="ai-mode-switch">
+        <button type="button" id="general-ai-mode" class="ai-mode active">
+            AI Assistant
+        </button>
+        <button type="button" id="knowledge-ai-mode" class="ai-mode">
+            Knowledge Base
+        </button>
+    </div>
+
+    <p id="ai-mode-description">Ask general IT support questions.</p>
+
+    <div id="enterprise-ai-messages" class="enterprise-ai-messages" role="log" aria-live="polite"></div>
+
+    <form id="enterprise-ai-form">
+        <label for="enterprise-ai-question">Your Question</label>
+
+        <textarea id="enterprise-ai-question"
+                  rows="3"
+                  minlength="3"
+                  maxlength="2000"
+                  placeholder="Ask your IT support question..."
+                  required></textarea>
+
+        <button type="submit" id="enterprise-ai-send" class="primary">
+            Ask AI
+        </button>
+    </form>
+
+    <p id="enterprise-ai-status" role="status"></p>
+
+    <button type="button" id="enterprise-ai-clear">
+        Clear Conversation
+    </button>
+</section>
+
+
+<section id="document-management-panel" class="panel" hidden>
+
+    <div class="section-heading">
+        <h2>Knowledge Base Management</h2>
+        <button id="refresh-documents" type="button">
+            Refresh
+        </button>
+    </div>
+
+    <p>
+        Upload company IT policies, troubleshooting guides
+        and support documentation for the AI Knowledge Base.
+    </p>
+
+    <div class="document-upload-box">
+
+        <h3>Upload Knowledge Document</h3>
+
+        <form id="document-upload-form">
+
+            <label for="document-file">
+                Select PDF document
+            </label>
+
+            <input
+                id="document-file"
+                type="file"
+                accept=".pdf,application/pdf"
+                required
+            >
+
+            <p class="document-help">
+                PDF only. Maximum 5 MB and 50 pages.
+                Document must contain readable text.
+            </p>
+
+            <button
+                id="upload-document-button"
+                class="primary"
+                type="submit"
+            >
+                Upload and Index Document
+            </button>
+
+        </form>
+
+    </div>
+
+    <p id="document-message" role="status"></p>
+
+    <div class="section-heading">
+        <h3>Knowledge Base Documents</h3>
+        <span id="document-count">0 documents</span>
+    </div>
+
+    <div id="document-list"></div>
+
+</section>
+
+<div id="dashboard-stats" class="stats-grid" hidden></div>
+<section id="ticket-management" hidden>
+
+
+
+            <div id="create-ticket-panel" class="panel" hidden>
+                <h2>Create IT Support Ticket</h2>
+
+                <form id="create-ticket-form">
+
+                    <label for="ticket-title">Issue title</label>
+                    <input id="ticket-title" maxlength="200" required>
+
+                    <label for="ticket-description">
+                        Describe your issue
+                    </label>
+
+                    <textarea id="ticket-description"
+                              rows="5" required></textarea>
+
+                    <button type="submit" class="primary">
+                        Submit Ticket
+                    </button>
+
+                </form>
+            </div>
+
+            <div class="panel">
+
+                <div class="section-heading">
+                    <h2 id="tickets-heading">My Tickets</h2>
+                    <button id="refresh-tickets" type="button">
+                        Refresh
+                    </button>
+                </div>
+
+                <p id="ticket-message" role="status"></p>
+
+                <div id="ticket-list"></div>
+
+            </div>
+
+        </section>
+
+</main>
+</div>
+</section>
+
+</body>
+</html>

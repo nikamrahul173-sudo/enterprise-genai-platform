@@ -1,17 +1,14 @@
 ﻿import json
-import sqlite3
 
 from backend.app.services.cloud_ticket_db import (
-    DB_PATH,
+    get_connection,
     initialize_cloud_tickets,
 )
 
 
 def connection():
     initialize_cloud_tickets()
-    db = sqlite3.connect(str(DB_PATH), timeout=10)
-    db.row_factory = sqlite3.Row
-    return db
+    return get_connection()
 
 
 def ensure_columns():
