@@ -1,3 +1,4 @@
+from backend.app.services.cloud_admin_bootstrap import bootstrap_cloud_admin
 from backend.app.services.cloud_ai_guardrails import (
     SAFETY_POLICY,
     protect_answer,
@@ -591,6 +592,7 @@ from backend.app.services.cloud_config import (
 @app.on_event("startup")
 def seed_cloud_knowledge_on_startup():
     validate_runtime_database_paths()
+    bootstrap_cloud_admin()
     seed_cloud_knowledge()
 
 # --- Employee Authentication APIs ---
