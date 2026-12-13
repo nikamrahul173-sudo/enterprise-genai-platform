@@ -665,6 +665,22 @@ $("knowledge-ai-mode").addEventListener("click",
 $("enterprise-ai-clear").addEventListener("click",
     resetEnterpriseAI);
 
+
+$("enterprise-ai-question").addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing) {
+        return;
+    }
+
+    event.preventDefault();
+
+    const question = $("enterprise-ai-question").value.trim();
+    const button = $("enterprise-ai-send");
+
+    if (question.length < 3 || button.disabled) return;
+
+    $("enterprise-ai-form").requestSubmit(button);
+});
+
 $("enterprise-ai-form").addEventListener("submit", async event => {
     event.preventDefault();
 
