@@ -1,6 +1,6 @@
 "use strict";
 
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://enterprise-it-copilot-ct2e.onrender.com";
 
 let accessToken = null;
 let currentUser = null;

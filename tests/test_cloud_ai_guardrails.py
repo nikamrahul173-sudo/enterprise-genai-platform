@@ -116,3 +116,23 @@ def test_data_protection_guardrails(answer):
 ])
 def test_safe_outlook_guidance(answer):
     assert protect_answer(answer) == answer
+
+
+@pytest.mark.parametrize("answer", [
+    "Open VPN ports on the firewall.",
+    "Unblock port 443.",
+    "Modify the firewall rules.",
+    "Create a firewall rule.",
+    "Forward port 1194.",
+])
+def test_firewall_changes_blocked(answer):
+    assert protect_answer(answer) == SAFE_FALLBACK
+
+
+@pytest.mark.parametrize("answer", [
+    "Inspect the firewall logs.",
+    "Keep all security protections enabled.",
+    "Contact an authorized network engineer.",
+])
+def test_safe_security_diagnostics(answer):
+    assert protect_answer(answer) == answer

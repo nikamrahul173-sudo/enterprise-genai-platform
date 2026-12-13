@@ -85,6 +85,24 @@ SAFETY_POLICY += (
 )
 
 
+
+RISK_PATTERNS.update({
+    "firewall_changes": (
+        r"\b(?:open|unblock|forward)\b"
+        r"[^.!?;\n]{0,80}\bports?\b"
+        r"|\b(?:modify|change|add|remove|create)\b"
+        r"[^.!?;\n]{0,80}\bfirewall\s+rules?\b"
+    ),
+})
+
+SAFETY_POLICY += (
+    "Do not recommend opening network ports or modifying "
+    "firewall rules. Refer such changes to authorized IT engineers. "
+    "Provide safe diagnostic checks without changing security settings. "
+    "State that security protections must remain enabled. "
+)
+
+
 def detect_risks(text):
     normalized = unicodedata.normalize("NFKC", str(text))
     normalized = re.sub(r"[*_`]", "", normalized)
