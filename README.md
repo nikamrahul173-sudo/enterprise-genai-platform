@@ -1,4 +1,4 @@
-﻿# Enterprise AI IT Operations Copilot
+# Enterprise AI IT Operations Copilot
 
 An AI-powered IT support and incident management platform featuring secure employee workspaces, administrator controls, retrieval-augmented generation, automated incident analysis, and human-in-the-loop engineer reviews.
 
@@ -8,12 +8,24 @@ An AI-powered IT support and incident management platform featuring secure emplo
 - [Backend Health](https://enterprise-genai-platform-6xrg.onrender.com/healthz)
 - [GitHub Repository](https://github.com/nikamrahul173-sudo/enterprise-genai-platform)
 
+## Enterprise Deployment
+
+- [Enterprise Workspace (Private)](https://huggingface.co/spaces/nikamrahul/enterprise-it-copilot)
+- [Enterprise Backend Health](https://enterprise-it-copilot-ct2e.onrender.com/healthz)
+- Backend hosting: Render
+- Frontend hosting: Hugging Face Spaces
+- Persistent database: Neon PostgreSQL
+- Database persistence verified after backend redeployment.
+- Enterprise source branch: feature/employee-auth-rbac
+
+Authorized access is required for the private enterprise workspace.
+
 ## Project Status
 
 - Phase 1: Public cloud demonstration deployed.
-- Phase 2: Enterprise authentication and role-based workspace implemented and locally verified.
-- Automated regression tests: 126 passed.
-- Enterprise cloud deployment: Pending final verification.
+- Phase 2: Enterprise authentication, role-based workspaces and persistent PostgreSQL storage deployed and verified.
+- Automated regression tests: 142 passed.
+- Enterprise cloud deployment: Successfully deployed and verified.
 
 This project is a portfolio demonstration, not a production-ready enterprise system.
 
@@ -24,6 +36,8 @@ This project is a portfolio demonstration, not a production-ready enterprise sys
 - Secure employee registration and login.
 - JWT-based authentication.
 - General AI troubleshooting assistant.
+- Enter key submission and Shift + Enter multiline input.
+- Mobile-responsive user interface.
 - Document-based knowledge assistant with source references.
 - Personal IT support ticket creation and tracking.
 - Employee-level ticket ownership and data isolation.
@@ -60,11 +74,11 @@ This project is a portfolio demonstration, not a production-ready enterprise sys
 | Frontend | HTML, CSS, JavaScript |
 | Backend | Python, FastAPI |
 | Cloud LLM | Groq, GPT-OSS 20B |
-| Cloud RAG | SQLite keyword-based retrieval |
+| Cloud RAG | PostgreSQL / SQLite keyword-based retrieval |
 | Local LLM | Ollama, Qwen 2.5 |
 | Local Vector Database | ChromaDB |
 | Authentication | JWT, bcrypt |
-| Database | SQLite |
+| Database | Neon PostgreSQL (enterprise), SQLite (public demo and local) |
 | Cloud PDF Processing | pypdf |
 | Testing | pytest, FastAPI TestClient |
 | Frontend Hosting | Hugging Face Spaces |
@@ -75,24 +89,37 @@ This project is a portfolio demonstration, not a production-ready enterprise sys
 
 ```mermaid
 flowchart TD
-    U[Employee or Administrator] --> F[Enterprise Workspace]
-    F --> API[FastAPI Backend]
+    E[Employee] --> UI
+    A[Administrator] --> UI
+    UI[Hugging Face Frontend] --> API[FastAPI - Render]
+
     API --> AUTH[JWT Authentication and RBAC]
+
     AUTH --> CHAT[AI Assistant]
     AUTH --> RAG[Knowledge Assistant]
-    AUTH --> T[Ticket Management]
-    AUTH --> D[Document Management]
-    CHAT --> Q[AI Request Quota]
-    RAG --> Q
-    Q --> G[Groq LLM]
-    G --> S[AI Safety Guardrails]
-    RAG --> KB[(Knowledge Database)]
-    D --> KB
-    T --> DB[(Ticket Database)]
-    AUTH --> USERS[(User Database)]
-    T --> A[AI Incident Analysis]
-    A --> Q
-    S --> R[Human Engineer Review]
+    AUTH --> TICKET[Ticket Management]
+    AUTH --> DOC[Document Management]
+
+    CHAT --> QUOTA[AI Request Quotas]
+    RAG --> QUOTA
+    TICKET --> TRIAGE[AI Incident Analysis]
+    TRIAGE --> QUOTA
+
+    QUOTA --> LLM[Groq GPT-OSS 20B]
+    LLM --> SAFE[AI Safety Guardrails]
+
+    SAFE --> RESPONSE[AI Response]
+    SAFE --> REVIEW[Human Engineer Review]
+    REVIEW --> TICKET
+
+    AUTH --> DB[(Neon PostgreSQL)]
+    TICKET --> DB
+    DOC --> DB
+    RAG --> DB
+
+    DB --- USERS[Users]
+    DB --- RECORDS[Tickets and Reviews]
+    DB --- KB[Documents and Text Chunks]
 ```
 
 The architecture illustrates the logical enterprise components and security controls.
@@ -124,7 +151,7 @@ Public demo and enterprise modes must not be enabled simultaneously.
 ### Clone and install
 
 ```powershell
-git clone https://github.com/nikamrahul173-sudo/enterprise-genai-platform.git
+git clone -b feature/employee-auth-rbac https://github.com/nikamrahul173-sudo/enterprise-genai-platform.git
 cd enterprise-genai-platform
 
 python -m venv .venv
@@ -139,6 +166,7 @@ python -m pip install pytest
 ```powershell
 $env:ENTERPRISE_MODE = "1"
 $env:PUBLIC_DEMO_MODE = "0"
+$env:CLOUD_DB_BACKEND = "sqlite"
 
 $env:CLOUD_TICKETS_DB = "data/enterprise_tickets.db"
 $env:CLOUD_RAG_DB = "data/enterprise_rag.db"
@@ -169,6 +197,8 @@ python -m uvicorn backend.app.cloud_main:app --host 127.0.0.1 --port 8000
 
 ### Start the frontend
 
+For local backend testing, set API_URL in frontend/enterprise.js to http://127.0.0.1:8000. Restore the deployed URL before publishing.
+
 In another terminal:
 
 ```powershell
@@ -193,7 +223,7 @@ python -m pytest -q
 Latest verified result:
 
 ```text
-126 passed, 2 warnings in 28.37s
+142 passed, 2 warnings in 41.81s
 ```
 
 Test coverage includes:
@@ -249,18 +279,18 @@ These screenshots include earlier application versions.
 ## Known Limitations
 
 - Render Free hosting can experience cold starts.
-- Free cloud filesystem storage is not durable.
+- Public demo SQLite storage is non-durable. Enterprise data persists in Neon PostgreSQL.
 - AI safety guardrails are rule-based and cannot guarantee complete protection.
 - AI-generated recommendations require qualified human verification.
 - Cloud RAG currently uses keyword retrieval rather than vector embeddings.
 - Rate limits are maintained in process memory.
 - Review records are not a complete immutable audit trail.
-- Enterprise cloud deployment requires separate configuration and verification.
+- Enterprise frontend access is private. Actual iOS device compatibility remains unverified.
 - Real confidential enterprise data should not be used in the public demo.
 
 ## Future Enhancements
 
-- PostgreSQL-based persistent cloud storage.
+- Automated database backup and recovery testing.
 - Redis-backed distributed rate limiting.
 - Enterprise SSO integration.
 - Complete audit logging.
