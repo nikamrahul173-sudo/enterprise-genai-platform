@@ -1,4 +1,5 @@
-﻿import os
+from backend.app.services.cloud_postgres import postgres_enabled
+import os
 import re
 
 from backend.app.services.cloud_auth import hash_password
@@ -39,7 +40,10 @@ def bootstrap_cloud_admin():
     initialize_users()
 
     with get_user_connection() as db:
-        db.execute("BEGIN IMMEDIATE")
+        if postgres_enabled():
+            db.execute("LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE")
+        else:
+            db.execute("BEGIN IMMEDIATE")
 
         existing = db.execute(
             "SELECT role, is_active FROM users WHERE email = ?",

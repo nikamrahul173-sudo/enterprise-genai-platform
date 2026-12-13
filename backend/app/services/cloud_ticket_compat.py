@@ -1,4 +1,9 @@
-﻿import json
+
+from backend.app.services.cloud_postgres import (
+    postgres_enabled,
+    postgres_connection,
+)
+import json
 
 from backend.app.services.cloud_ticket_db import (
     get_connection,
@@ -12,6 +17,10 @@ def connection():
 
 
 def ensure_columns():
+    if postgres_enabled():
+        initialize_cloud_tickets()
+        return
+
     with connection() as db:
         existing = {
             row[1]

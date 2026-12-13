@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 from backend.app.services.cloud_user_db import (
     create_user,
+    DuplicateUserError,
     get_user_by_email,
 )
 
@@ -111,7 +112,7 @@ def register(request: RegisterRequest):
             email=email,
             password_hash=password_hash,
         )
-    except sqlite3.IntegrityError:
+    except DuplicateUserError:
         raise HTTPException(
             status_code=409,
             detail="Email is already registered.",

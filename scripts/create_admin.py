@@ -4,7 +4,8 @@ from getpass import getpass
 
 from backend.app.services.cloud_user_db import (
     initialize_users,
-    get_user_connection,
+    create_user,
+    DuplicateUserError,
 )
 from backend.app.services.cloud_auth import hash_password
 
@@ -32,19 +33,11 @@ def main():
         return
 
     try:
-        with get_user_connection() as db:
-            db.execute(
-                """
-                INSERT INTO users
-                    (full_name, email, password_hash, role)
-                VALUES (?, ?, ?, 'admin')
-                """,
-                (name, email, hashed),
-            )
+        create_user(name, email, hashed, role="admin")
 
         print("Administrator created successfully.")
 
-    except sqlite3.IntegrityError:
+    except DuplicateUserError:
         print("Email is already registered.")
 
 

@@ -24,6 +24,25 @@ def validate_application_mode():
 def validate_database_paths():
     mode = validate_application_mode()
 
+    backend = os.getenv("CLOUD_DB_BACKEND", "sqlite")
+
+    if backend not in {"sqlite", "postgres"}:
+        raise RuntimeError("Invalid CLOUD_DB_BACKEND.")
+
+    if backend == "postgres":
+        if mode != "enterprise":
+            raise RuntimeError("PostgreSQL is restricted to enterprise mode.")
+
+        if not os.getenv("DATABASE_URL", "").strip():
+            raise RuntimeError("DATABASE_URL is not configured.")
+
+        secret = os.getenv("JWT_SECRET_KEY", "")
+
+        if len(secret.encode("utf-8")) < 32:
+            raise RuntimeError("Enterprise authentication is not configured.")
+
+        return mode
+
     tickets = Path(
         os.getenv(
             "CLOUD_TICKETS_DB",
@@ -87,6 +106,14 @@ def validate_runtime_database_paths():
     from backend.app.services import cloud_rag_service
 
     mode = validate_database_paths()
+
+    if os.getenv("CLOUD_DB_BACKEND", "sqlite") == "postgres":
+        from backend.app.services.cloud_postgres import postgres_connection
+
+        with postgres_connection() as db:
+            db.execute("SELECT 1")
+
+        return mode
 
     expected_tickets = Path(
         os.getenv(
