@@ -608,11 +608,13 @@ app.include_router(auth_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://nikamrahul-enterprise-ai-it-copilot.static.hf.space",
-        "https://nikamrahul-enterprise-ai-it-copilot.hf.space",
-        "http://127.0.0.1:5500",
-        "http://localhost:5500",
-    ],
+    "https://nikamrahul-enterprise-ai-it-copilot.static.hf.space",
+    "https://nikamrahul-enterprise-ai-it-copilot.hf.space",
+    "https://nikamrahul-enterprise-it-copilot.static.hf.space",
+    "https://nikamrahul-enterprise-it-copilot.hf.space",
+    "http://127.0.0.1:5500",
+    "http://localhost:5500",
+],
     allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization", "X-Admin-Token"],
     expose_headers=["Retry-After"],
